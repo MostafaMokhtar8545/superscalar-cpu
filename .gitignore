@@ -1,0 +1,7 @@
+# Local simulator binaries and dependencies.
+.tools/
+# Regenerated test and performance output.
+build/
+results/
+__pycache__/
+*.pyc
