@@ -1,6 +1,6 @@
 # Milestone 1 design specification and instruction encoding
 
-This document defines the custom ISA, named ECE32 here. ECE32 is
+This document records the implemented custom ISA, named ECE32 here. ECE32 is
 MIPS-like but is not binary compatible with MIPS or RISC-V. The scalar baseline
 and future superscalar core must preserve these architectural semantics.
 
@@ -112,3 +112,41 @@ compliance: rounding is toward zero, exponent-zero operands (including subnormal
 are treated as +0, underflow flushes to +0, overflow saturates to the signed
 largest finite value, and exact zero results use +0. Exponent-255 arithmetic
 inputs (NaN/Infinity encodings) fault. Loads and stores may transport any raw bits.
+
+FADD aligns both 24-bit significands to an exact common 2^-149 scale, adds or
+subtracts their magnitudes in a 278-bit datapath, normalizes, and truncates.
+FMUL multiplies two 24-bit significands into 48 bits, normalizes and truncates.
+The wide FADD is deliberately simple to verify and expensive in area. Both are
+combinational EX operations in this baseline; no achievable clock rate is claimed.
+The independent software oracle computes with exact rational numbers before
+quantization. Future FP changes must update this contract and its oracle together.
+
+## Fault boundary
+
+Illegal instructions, invalid FP register indices, invalid FP arithmetic inputs,
+and misaligned/out-of-range data accesses assert `faulted`. Instruction fetches
+outside memory produce an illegal instruction, which faults only if it reaches
+valid EX. Wrong-path instructions must be flushed without faults or stores.
+
+Fault handling is a debug stop, not a precise architectural exception mechanism:
+older in-flight instructions are not guaranteed to drain on a fault. No trap
+vector, recovery, interrupts or operating-system execution is supported. Legal
+benchmark programs must stay within the memory and FP input contract.
+
+## Assembler and test directives
+
+Labels end with `:`. Register and instruction names are case insensitive. Comments
+start with `#` or `;`. Immediates accept signed decimal or `0x` notation and must
+fit their encoded signed field. Image words are padded to 1024 entries.
+
+| Directive | Purpose |
+| --- | --- |
+| `.data byte_address value` | Initialize a raw 32-bit data word |
+| `.float byte_address decimal_value` | Initialize a binary32 data word using Python's float packing |
+| `.expect rN value` / `.expect fN bits` | Hand-computed final register expectation |
+| `.expect_mem byte_address value` | Hand-computed final memory expectation |
+| `.expect_stalls count` | Expected number of scalar load-use stall cycles |
+| `.expect_flushes count` | Expected taken-branch/jump redirect events |
+
+Directives emit no instructions. `.float` is only an initializer, not an FP ALU
+oracle. Expected FP results are written as explicit raw hex bits in directed tests.
