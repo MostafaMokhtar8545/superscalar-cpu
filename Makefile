@@ -1,0 +1,34 @@
+PYTHON ?= python3
+IVERILOG ?= $(if $(wildcard .tools/hdl/bin/iverilog),.tools/hdl/bin/iverilog,iverilog)
+VVP ?= $(if $(wildcard .tools/hdl/bin/vvp),.tools/hdl/bin/vvp,vvp)
+GTKWAVE ?= $(if $(wildcard .tools/hdl/bin/gtkwave),.tools/hdl/bin/gtkwave,gtkwave)
+RTL := $(wildcard rtl/*.v)
+
+.PHONY: all test test-scalar test-m2 waves-m2 clean
+all: test
+
+build/scalar.vvp: $(RTL) rtl/isa.vh tb/tb_scalar.v
+	mkdir -p build
+	$(IVERILOG) -g2012 -Wall -Wno-timescale -I rtl -s tb_scalar -o $@ $(RTL) tb/tb_scalar.v
+
+test-scalar: build/scalar.vvp
+	$(PYTHON) scripts/run_tests.py --sim build/scalar.vvp --vvp $(VVP)
+
+build/superscalar_A.vvp: $(RTL) rtl/isa.vh tb/tb_superscalar.v
+	mkdir -p build
+	$(IVERILOG) -g2012 -Wall -Wno-timescale -Wno-sensitivity-entire-array -I rtl -s tb_superscalar -Ptb_superscalar.POLICY=0 -o $@ $(RTL) tb/tb_superscalar.v
+
+build/superscalar_B.vvp: $(RTL) rtl/isa.vh tb/tb_superscalar.v
+	mkdir -p build
+	$(IVERILOG) -g2012 -Wall -Wno-timescale -Wno-sensitivity-entire-array -I rtl -s tb_superscalar -Ptb_superscalar.POLICY=1 -o $@ $(RTL) tb/tb_superscalar.v
+
+test-m2: build/scalar.vvp build/superscalar_A.vvp build/superscalar_B.vvp
+	$(PYTHON) scripts/run_milestone2.py --vvp $(VVP) --iverilog $(IVERILOG)
+
+waves-m2: test-m2
+	$(GTKWAVE) results/milestone2/completion_demo_B.vcd
+
+clean:
+	rm -rf -- build scripts/__pycache__
+
+test: test-scalar test-m2

@@ -1,12 +1,15 @@
 # ECE447 processor project
 
-The ISA components and five-stage scalar processor are implemented in `rtl/`.
-The assembler and sequential reference are in `scripts/`.
-
-Compile the scalar core with Icarus Verilog:
+The scalar and dual-issue A/B implementations are available.
 
 ```sh
-iverilog -g2012 -I rtl -s scalar_core -tnull rtl/*.v
+make test-scalar
+make test-m2
+make test
 ```
 
-See [instruction encoding](docs/encoding.md) and [scalar architecture](docs/architecture.md).
+Python, Make, Icarus Verilog and vvp are required. GTKWave is optional.
+Test outputs are regenerated under ignored `build/` and `results/` folders.
+
+See [ISA](docs/encoding.md), [scalar architecture](docs/architecture.md),
+[verification](docs/verification.md) and [A/B design](docs/milestone2.md).
