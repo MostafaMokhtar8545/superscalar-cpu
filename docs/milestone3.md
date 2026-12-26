@@ -71,3 +71,17 @@ include younger stores and register results that finish before an older FP fault
 but never commit. This is a precise debug stop; there is no trap handler,
 interrupt delivery or resume mechanism. FP numerical behavior remains the
 documented simplified binary32 subset.
+
+## Verification
+
+Run `make test-m3` to check policy C against the sequential reference and
+regenerate WAR/WAW traces and waveforms under `results/milestone3/`.
+
+The C harness checks each cycle that maps are valid/unique and never point to
+free registers, live physical sources have not been reclaimed, live destinations
+are distinct, the free count equals `PHYS_REGS - 48 - live_writers`, and ROB
+occupancy matches its valid entries. At HALT it checks all extra physical
+registers have been returned. Commit records must be ordered; issue/completion
+records must contain exactly the same dynamic instructions. The runner checks
+unit occupancy in actual issue order, latency bounds, memory ordering, counter
+consistency, every committed value, and the complete final register/memory state.

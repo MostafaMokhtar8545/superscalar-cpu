@@ -265,7 +265,7 @@ def main():
         sim = compile_variant(args, name, policy, values)
         latencies = {"MUL":values["MUL_LATENCY"], "FADD":values["FADD_LATENCY"], "FMUL":values["FMUL_LATENCY"],
                      **{op:values["LSU_LATENCY"] for op in ("LOAD","STORE","FLOAD","FSTORE")}}
-        for test_name in ("hazards_demo", "integer_conflict", "branch_second", "fp_vectors"):
+        for test_name in ("hazards_demo", "fp_dependencies", "integer_conflict", "branch_second", "fp_vectors"):
             program = dict(programs)[test_name]
             validate(program, test_name, name, sim, args, latencies)
             variant_count += 1
