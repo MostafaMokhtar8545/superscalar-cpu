@@ -1,5 +1,65 @@
 # Milestone 3: register renaming and out-of-order issue
 
+## Completed requirement checklist
+
+| Requirement from the project brief | Implementation and evidence | Status |
+| --- | --- | --- |
+| Register alias table | `rat[0:47]`, with a separate committed map for architectural state | Complete |
+| Physical register pool | 64 physical registers by default; free bitmap, ready bits, stale-destination reclamation | Complete |
+| Instruction window with wakeup/select | Unissued ROB entries form the window; tag/ready-bit wakeup and two oldest-ready selections | Complete |
+| Out-of-order issue and completion, policy C | Real younger-ready issue and completion overtaking, checked in traces | Complete |
+| In-order commit | Circular ROB commits at most two contiguous ready heads, including ordered stores | Complete |
+| Selectable policies | `processor_core.POLICY=0/1/2` selects A/B/C; all three selector paths are tested | Complete |
+| WAR and WAW removal evidence | Directed assertions, physical-tag traces and B/C schedule comparisons | Complete |
+| Correctness against a golden reference | Full commit traces, 48 registers and 1024 memory words checked against the sequential ISA model | Complete |
+| Review scope and unnecessary complexity | Combined window/ROB, shared ISA/ALUs, bounded ports, conservative control/memory; audit below | Complete |
+
+The implementation preserves the ISA and the previous scalar/A/B RTL. It adds
+`rtl/ooo_core.v` and the small all-policy wrapper `rtl/processor_core.v`. The
+existing A/B module remains `superscalar_core`; new integrations should use
+`processor_core` to select among all policies.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    F[Two-wide instruction fetch] --> Q[Ordered fetch queue]
+    Q --> D[Two decoders + in-order rename]
+    RAT[Speculative alias map] --> D
+    POOL[Physical free bitmap] --> D
+    D --> ROB[Combined instruction window / circular ROB]
+    ROB --> SEL[Oldest-ready select: up to two]
+    PR[Physical ready bits + two completion broadcasts] --> SEL
+    SEL --> RF[Four selected physical operand reads + bypass]
+    RF --> A0[Integer ALU 0]
+    RF --> A1[Integer ALU 1]
+    RF --> FP[One FP unit]
+    RF --> LSU[One LSU]
+    A0 --> C[Two out-of-order completion ports]
+    A1 --> C
+    FP --> C
+    LSU --> C
+    C --> PR
+    C --> ROB
+    ROB --> K[Two in-order commit ports]
+    K --> CM[Committed architectural map]
+    K -->|Free stale destinations| POOL
+    K -->|Committed stores only| MEM[Data memory]
+    MEM --> LSU
+    K -->|Branch redirect / fetch flush| F
+```
+
+Defaults are 8 fetch entries, 16 combined window/ROB entries, and 64 physical
+registers. Architectural tags 0..31 are integer registers, 32..47 are FP registers.
+Initially each maps to the same-numbered physical register, leaving P48..P63 free.
+P0 is pinned to integer zero; FP f0 is an ordinary writable register.
+
+The physical pool is a free bitmap with a first-free allocator. It does not need
+a separate FIFO. Reset restores both maps, all ready/free bits, queue and ROB
+state, counters and values; behavioral memories retain their separately loaded
+contents. Physical values are read only for selected instructions, at most four
+operand reads per cycle, with two completion bypasses.
+
 ## Rename and register lifetime
 
 Up to two instructions rename in program order into the ROB. Source tags are

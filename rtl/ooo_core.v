@@ -11,6 +11,11 @@ module ooo_core #(
     output reg [63:0] cycles, completed, committed,
     output wire [1:0] dispatch_valid, issue_valid, completion_valid, commit_valid
 );
+`ifndef SYNTHESIS
+    initial if (QUEUE_DEPTH < 2 || ROB_SIZE < 2 || PHYS_REGS < 50 || MEMORY_WORDS < 1 ||
+        MUL_LATENCY < 1 || FADD_LATENCY < 1 || FMUL_LATENCY < 1 || LSU_LATENCY < 1)
+        $fatal(1, "Invalid policy C size/latency parameter");
+`endif
     wire active = !reset && !halted && !faulted;
     reg [31:0] fetch_pc, next_sequence;
     reg [31:0] queue_pc [0:QUEUE_DEPTH-1], queue_instruction [0:QUEUE_DEPTH-1];

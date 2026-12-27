@@ -169,6 +169,16 @@ def compile_ooo(args,name,parameters):
     return sim
 
 
+def selector_checks(args):
+    for policy in range(3):
+        sim=ROOT/"build"/f"selector_{policy}.vvp"
+        command=[args.iverilog,"-g2012","-Wall","-Wno-timescale","-Wno-sensitivity-entire-array","-I","rtl",
+                 "-s","tb_policy_select",f"-Ptb_policy_select.POLICY={policy}","-o",str(sim),
+                 *map(str,sorted((ROOT/"rtl").glob("*.v"))),"tb/tb_policy_select.v"]
+        subprocess.run(command,cwd=ROOT,check=True,capture_output=True,text=True)
+        result=subprocess.run([args.vvp,str(sim)],cwd=ROOT,check=True,capture_output=True,text=True,timeout=30)
+        assert f"PASS policy selector {policy}" in result.stdout
+
 
 def export_evidence():
     lines=["# Milestone 3 renaming and scheduling evidence","",
@@ -243,15 +253,16 @@ def main():
         for name in ("reclaim","same_group_waw","same_group_raw","hazards_demo","fp_vectors","rename_branch"):
             validate(dict(programs)[name],name,config,variant_sim,args,latencies)
             variant_count+=1
+    selector_checks(args)
     with (FINAL/"summary.csv").open("w",newline="") as stream:
         writer=csv.DictWriter(stream,fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
     (FINAL/"verification.json").write_text(json.dumps(dict(
         correctness_runs=len(rows),committed_instructions_checked=sum(r["committed"] for r in rows),
-        precise_fault_checks=faults,parameter_variant_runs=variant_count,policy_selector_checks=0,
+        precise_fault_checks=faults,parameter_variant_runs=variant_count,policy_selector_checks=3,
         opcode_coverage=sorted(coverage),default_parameters=dict(ROB_SIZE=16,PHYS_REGS=64,QUEUE_DEPTH=8),
         configurations=[dict(name=n,parameters=p) for n,p in variants]),indent=2)+"\n")
     export_evidence()
-    print(f"\nPASS Milestone 3: {len(rows)} C programs, {faults} precise-fault checks, {variant_count} parameter variants.")
+    print(f"\nPASS Milestone 3: {len(rows)} C programs, {faults} precise-fault checks, {variant_count} parameter variants, 3 policy selectors.")
 
 
 if __name__=="__main__":
