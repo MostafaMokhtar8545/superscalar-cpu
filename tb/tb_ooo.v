@@ -160,4 +160,8 @@ module tb_ooo;
             $display("PASS C cycles=%0d committed=%0d",cycles,committed); $finish;
         end
     end
+`ifdef PERFORMANCE
+`include "isa.vh"
+`include "performance_ooo.vh"
+`endif
 endmodule

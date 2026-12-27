@@ -133,4 +133,8 @@ module tb_superscalar;
             $finish;
         end
     end
+`ifdef PERFORMANCE
+`include "isa.vh"
+`include "performance_superscalar.vh"
+`endif
 endmodule

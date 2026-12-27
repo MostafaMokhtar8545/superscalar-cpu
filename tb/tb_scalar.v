@@ -88,4 +88,8 @@ module tb_scalar;
             $finish;
         end
     end
+`ifdef PERFORMANCE
+`include "isa.vh"
+`include "performance_scalar.vh"
+`endif
 endmodule
