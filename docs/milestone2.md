@@ -106,3 +106,67 @@ This limits control speculation to fetch/decode, simplifying wrong-path safety:
 no younger store, exception or register write can escape. HALT drains all older
 work, discards queued younger instructions and remains quiescent until reset.
 The existing simplified FP contract and debug fault interface are unchanged.
+
+## Verification
+
+Run `make test-m2` to regenerate A/B results, waveforms and execution tables
+under `results/milestone2/`. Use `make test-scalar` for the scalar baseline.
+
+Every A/B run checks dynamic issue order and PC/instruction identity, each
+completion's sequence and result, all 48 final registers, all 1024 memory words,
+latency lower bounds, nonoverlapping unit occupancy, ordered memory issue, and
+counter consistency. A completion records must be globally ordered; B's demo
+must show a real inversion. Directed tests additionally require observed pair
+hazard detection, simultaneous safe WAR issue, dual integer issue, long-latency
+WAW waiting, and actual FP/integer/LSU resource conflicts. The harness checks
+quiescence for three negative edges after HALT. Compile output has no warnings.
+
+| Program | Completed | A cycles | B cycles | Observed distinction |
+| --- | ---: | ---: | ---: | --- |
+| completion_demo | 7 | 12 | 8 | B writes the younger integer result before FMUL, releasing a WAW interlock early |
+| hazards_demo | 10 | 17 | 17 | B completes independent integer work early, but the dependent path still determines total time |
+| dual_integer | 7 | 6 | 6 | Three cycles issue two integer instructions together |
+
+In the completion demo, I0 (FMUL) and I1 (ADDI) issue together in cycle 2. A
+completes both in cycle 7. B completes I1 in cycle 3 and I0 in cycle 7. The next
+writer of r1 can therefore issue in B's cycle 4 instead of A's cycle 8. Both end
+with r1=2, r2=4 and memory[0]=4.
+
+
+## Counters and final evidence
+
+The testbench measures total cycles, completed instructions, dual-issue cycles,
+RAW/WAW/resource pressure, control wait cycles, detected pair hazards, redirects
+and per-unit occupied cycles. CPI and IPC include startup and draining. NOP and
+HALT count as completed instructions. Hazard-pressure counters can overlap and
+include a blocked second issue position; they are not an exclusive partition of
+all elapsed cycles. Redirect count is a misprediction event count, while control
+wait includes correctly predicted branch/HALT barriers too.
+
+Unit utilization is occupied execution cycles divided by elapsed cycles. The
+runner independently checks occupied-cycle totals against issued operations and
+their configured latencies. Ready results waiting for write-back do not occupy
+execution units. Speedup uses a fresh run of the unchanged Milestone 1 scalar
+core on the same program. Its one-cycle arithmetic/memory model differs from
+Milestone 2's logical latencies and conservative memory/control rules; therefore
+the ratio includes those model changes and does not isolate issue width. Some
+memory/FP programs are slower than the scalar baseline. A/B comparisons use the
+same unit timing and are directly comparable.
+
+- [Measured cycle-by-cycle tables](../results/milestone2/execution_tables.md)
+- [All policy metrics and scalar comparisons](../results/milestone2/summary.csv)
+- [Machine-readable verification record](../results/milestone2/verification.json)
+- [Completion demo A waveform](../results/milestone2/completion_demo_A.vcd)
+- [Completion demo B waveform](../results/milestone2/completion_demo_B.vcd)
+- [Hazards demo A waveform](../results/milestone2/hazards_demo_A.vcd)
+- [Hazards demo B waveform](../results/milestone2/hazards_demo_B.vcd)
+
+The four issue/completion CSV pairs next to the waveforms retain exact sequence,
+PC, instruction and cycle information. `make waves-m2` opens the B completion
+waveform on a graphical desktop. Useful signals are `issue_valid`,
+`completion_valid`, the packed `issue_sequence0/1` and `complete_sequence0/1`
+probes, `dut.unit_busy`, `dut.pair_raw/war/waw`, `dut.raw_block`, `dut.waw_block`,
+`dut.control_pending`, `dut.redirect`, `cycles` and `completed`.
+
+The saved VCDs are validated as nonempty simulation traces; GTKWave GUI inspection,
+formal verification, synthesis, area and timing closure have not been performed.
