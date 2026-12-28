@@ -2,9 +2,10 @@ PYTHON ?= python3
 IVERILOG ?= $(if $(wildcard .tools/hdl/bin/iverilog),.tools/hdl/bin/iverilog,iverilog)
 VVP ?= $(if $(wildcard .tools/hdl/bin/vvp),.tools/hdl/bin/vvp,vvp)
 GTKWAVE ?= $(if $(wildcard .tools/hdl/bin/gtkwave),.tools/hdl/bin/gtkwave,gtkwave)
+PERFORMANCE_PYTHON ?= .tools/performance-venv/bin/python
 RTL := $(wildcard rtl/*.v)
 
-.PHONY: all test test-scalar test-m2 test-m3 test-benchmarks waves-m2 waves-m3 clean
+.PHONY: all test test-scalar test-m2 test-m3 test-benchmarks waves-m2 waves-m3 performance-setup performance performance-plots clean
 all: test
 
 build/scalar.vvp: $(RTL) rtl/isa.vh tb/tb_scalar.v
@@ -40,6 +41,18 @@ waves-m2: test-m2
 
 waves-m3: test-m3
 	$(GTKWAVE) results/milestone3/war_demo_C.vcd
+
+performance-setup:
+	$(PYTHON) -m venv .tools/performance-venv
+	$(PERFORMANCE_PYTHON) -m pip install --no-cache-dir -r scripts/performance-requirements.txt
+
+performance:
+	@test -x "$(PERFORMANCE_PYTHON)" || { echo "Run make performance-setup first (no sudo required)."; exit 1; }
+	$(PERFORMANCE_PYTHON) -u scripts/run_performance.py --iverilog $(IVERILOG) --vvp $(VVP)
+
+performance-plots:
+	@test -x "$(PERFORMANCE_PYTHON)" || { echo "Run make performance-setup first (no sudo required)."; exit 1; }
+	$(PERFORMANCE_PYTHON) scripts/run_performance.py --plot-only
 
 clean:
 	rm -rf -- build scripts/__pycache__
