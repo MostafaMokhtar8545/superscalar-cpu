@@ -1,5 +1,27 @@
 # Milestone 2: dual-issue in-order superscalar processor
 
+This page records the A/B milestone. Policy C is now implemented and documented
+separately in [Milestone 3](milestone3.md).
+
+## Requirement checklist
+
+The course project brief's Milestone 2 requires two-wide fetch/decode, group
+dependency and resource checking, two integer ALUs, one FP unit, one LSU, policies
+A/B, test programs, waveforms, and execution tables for at least two programs.
+
+| Requirement | Implementation / verification | Status |
+| --- | --- | --- |
+| Fetch and decode up to two instructions each cycle | Two-read-port instruction memory; two decoders; ordered fetch queue | Complete |
+| Preserve a blocked second instruction | Queue consumes only the issued prefix; issue trace checked against every oracle PC | Complete |
+| Group RAW, WAR and WAW detection | `dual_issue_checks.v`; directed tests require observed RAW/WAR/WAW cases | Complete |
+| Resource conflicts and outstanding dependencies | Per-unit reservations, scoreboard, outstanding-WAW interlock, memory serialization | Complete |
+| Two integer ALUs, one FP unit, one LSU | Actual arithmetic instances and class/occupancy checks in regression | Complete |
+| Policy A | Oldest outstanding instruction must be ready; all completion sequences checked sorted | Complete |
+| Policy B | Oldest ready independent results complete; completion demo requires reordered write-back | Complete |
+| Working programs and self-checking testbench | Scalar and A/B traces and full architectural state checked against ISA oracle | Complete |
+| Waveforms and cycle tables for at least two programs | Four saved VCDs and four measured tables: two programs times A/B | Complete |
+| Reproducible cleanup | `make clean` removes temporary builds and Python caches while preserving final evidence | Available |
+
 ## Implemented datapath
 
 ```mermaid
@@ -107,10 +129,23 @@ no younger store, exception or register write can escape. HALT drains all older
 work, discards queued younger instructions and remains quiescent until reset.
 The existing simplified FP contract and debug fault interface are unchanged.
 
-## Verification
+## Measured results and verification
 
-Run `make test-m2` to regenerate A/B results, waveforms and execution tables
-under `results/milestone2/`. Use `make test-scalar` for the scalar baseline.
+Run `make test` for the scalar regression followed by all Milestone 2 checks, or
+`make test-m2` for the A/B suite and fresh scalar comparisons. Both commands
+regenerate final deliverables under `results/milestone2/`.
+
+On 2026-12-29, Icarus Verilog 12.0 and Python 3.12.3 passed:
+
+- 116 default-policy correctness runs: 58 programs under each of A and B.
+- 14 expected-fault runs: seven invalid cases under each policy.
+- 25 additional parameter-variant runs: all latencies one under A/B, an unequal
+  slower B configuration (MUL 4, FADD 2, FMUL 6, LSU 3), and minimum two-entry
+  fetch queues/scoreboards under both A/B.
+- 7,240 default-policy completion records, all 20 ISA instructions, 12 seeded
+  integer/control random programs, eight seeded mixed integer/FP programs, and
+  160 fresh-operand FP vectors per default policy.
+- The 33-program scalar regression and six fault checks also pass.
 
 Every A/B run checks dynamic issue order and PC/instruction identity, each
 completion's sequence and result, all 48 final registers, all 1024 memory words,
@@ -126,12 +161,13 @@ quiescence for three negative edges after HALT. Compile output has no warnings.
 | completion_demo | 7 | 12 | 8 | B writes the younger integer result before FMUL, releasing a WAW interlock early |
 | hazards_demo | 10 | 17 | 17 | B completes independent integer work early, but the dependent path still determines total time |
 | dual_integer | 7 | 6 | 6 | Three cycles issue two integer instructions together |
+| worksheet_dependencies | 22 including setup/HALT | 25 | 23 | B bypasses slow older work at completion |
+| worksheet_unrenamed | 15 including setup/HALT | 12 | 12 | WAR capture and WAW interlocks preserve original program meaning |
 
 In the completion demo, I0 (FMUL) and I1 (ADDI) issue together in cycle 2. A
 completes both in cycle 7. B completes I1 in cycle 3 and I0 in cycle 7. The next
 writer of r1 can therefore issue in B's cycle 4 instead of A's cycle 8. Both end
 with r1=2, r2=4 and memory[0]=4.
-
 
 ## Counters and final evidence
 
@@ -170,3 +206,37 @@ probes, `dut.unit_busy`, `dut.pair_raw/war/waw`, `dut.raw_block`, `dut.waw_block
 
 The saved VCDs are validated as nonempty simulation traces; GTKWave GUI inspection,
 formal verification, synthesis, area and timing closure have not been performed.
+
+## Worksheet translation and remaining scope
+
+The course's `sheets/sheet 4.pdf` questions 1/2 are represented by
+`programs/milestone2/worksheet_dependencies.asm` and `worksheet_unrenamed.asm`.
+Each marks the original body after initialization, with explicit expected values.
+Writable worksheet R0 maps consistently to r31. Multiplication by two uses a
+shift with preinitialized r30=1, preserving a single body instruction.
+
+Question 1 FP values R5/R10/R12 and FP-only reads of R7/R11/R14 map to corresponding
+F registers. R7/R14 are read by integer instructions as well, but are not written
+in the original body; initialization supplies the intended numeric values in both
+banks, preserving the dependency graph. For original body labels I1..I12, RAW edges
+are 1->3 (R4), 1->6 (R4), 2->5 (R5), 2->8 (R5), 3->4 (R2), 5->8 (R10),
+6->7 (R3), 7->9 (R15), 9->10 (R16), and 11->12 (R8). No inter-instruction WAR/WAW
+edges occur in that body.
+
+For question 2's original I1..I8, RAW edges are 1->2 (R5), 2->3 (R7), 4->7 (R7),
+5->6 (R11), 6->7 (R12); WAR edges are 3->4 (R7) and 3->8 (R0); WAW is 2->4 (R7).
+This milestone executes the unrenamed program on two ALUs, not the sheet's four-
+ALU renamed/out-of-order machine. Sheet question 1 assumes one-cycle units; the
+default timing here intentionally differs to exercise completion policies.
+
+No policy C, register alias table, physical register pool, reservation stations
+or speculative in-order-commit ROB was added. Renaming/out-of-order issue remains
+Milestone 3; full benchmark expansion and parameter evaluation remain later work.
+
+## Cleanup and retained files
+
+`make clean` removes temporary `build/` products and Python bytecode caches.
+Final VCDs, measured tables and verification summaries remain under `results/`.
+The command also preserves the RTL, testbenches, assembly programs, scripts,
+documentation and project-local `.tools/` installation so the simulations can
+be run again.

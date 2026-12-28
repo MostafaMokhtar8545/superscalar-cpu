@@ -17,7 +17,7 @@ from run_milestone2 import LATENCIES, read_csv, regression_programs, validate as
 
 ROOT = Path(__file__).resolve().parents[1]
 FINAL = ROOT/"results/milestone3"
-EVIDENCE = {"war_demo", "waw_demo"}
+EVIDENCE = {"war_demo", "waw_demo", "worksheet_dependencies", "worksheet_unrenamed"}
 
 
 def simulate(program, name, config, sim, args, wave=False):

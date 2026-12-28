@@ -4,7 +4,7 @@ VVP ?= $(if $(wildcard .tools/hdl/bin/vvp),.tools/hdl/bin/vvp,vvp)
 GTKWAVE ?= $(if $(wildcard .tools/hdl/bin/gtkwave),.tools/hdl/bin/gtkwave,gtkwave)
 RTL := $(wildcard rtl/*.v)
 
-.PHONY: all test test-scalar test-m2 test-m3 waves-m2 waves-m3 clean
+.PHONY: all test test-scalar test-m2 test-m3 test-benchmarks waves-m2 waves-m3 clean
 all: test
 
 build/scalar.vvp: $(RTL) rtl/isa.vh tb/tb_scalar.v
@@ -32,6 +32,9 @@ build/ooo_C.vvp: $(RTL) rtl/isa.vh tb/tb_ooo.v
 test-m3: build/ooo_C.vvp build/scalar.vvp build/superscalar_B.vvp
 	$(PYTHON) scripts/run_milestone3.py --vvp $(VVP) --iverilog $(IVERILOG)
 
+test-benchmarks: build/scalar.vvp build/superscalar_A.vvp build/superscalar_B.vvp build/ooo_C.vvp
+	$(PYTHON) scripts/run_benchmarks.py --vvp $(VVP)
+
 waves-m2: test-m2
 	$(GTKWAVE) results/milestone2/completion_demo_B.vcd
 
@@ -41,4 +44,4 @@ waves-m3: test-m3
 clean:
 	rm -rf -- build scripts/__pycache__
 
-test: test-scalar test-m2 test-m3
+test: test-scalar test-m2 test-m3 test-benchmarks
