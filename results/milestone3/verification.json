@@ -1,0 +1,70 @@
+{
+  "correctness_runs": 68,
+  "committed_instructions_checked": 3764,
+  "precise_fault_checks": 9,
+  "parameter_variant_runs": 24,
+  "policy_selector_checks": 3,
+  "opcode_coverage": [
+    "ADD",
+    "ADDI",
+    "AND",
+    "BEQ",
+    "BGEZ",
+    "FADD",
+    "FLOAD",
+    "FMUL",
+    "FSTORE",
+    "HALT",
+    "J",
+    "LOAD",
+    "MUL",
+    "NOP",
+    "OR",
+    "SLL",
+    "SRA",
+    "SRL",
+    "STORE",
+    "SUB"
+  ],
+  "default_parameters": {
+    "ROB_SIZE": 16,
+    "PHYS_REGS": 64,
+    "QUEUE_DEPTH": 8
+  },
+  "configurations": [
+    {
+      "name": "C_pool",
+      "parameters": {
+        "PHYS_REGS": 50,
+        "ROB_SIZE": 8,
+        "QUEUE_DEPTH": 2
+      }
+    },
+    {
+      "name": "C_small",
+      "parameters": {
+        "PHYS_REGS": 52,
+        "ROB_SIZE": 2,
+        "QUEUE_DEPTH": 2
+      }
+    },
+    {
+      "name": "C_uniform",
+      "parameters": {
+        "MUL_LATENCY": 1,
+        "FADD_LATENCY": 1,
+        "FMUL_LATENCY": 1,
+        "LSU_LATENCY": 1
+      }
+    },
+    {
+      "name": "C_long",
+      "parameters": {
+        "MUL_LATENCY": 4,
+        "FADD_LATENCY": 2,
+        "FMUL_LATENCY": 6,
+        "LSU_LATENCY": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+<!doctype html><html lang='en'><meta charset='utf-8'><title>ECE447 Performance</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:1200px;margin:40px auto;padding:0 24px;color:#17212b}h1,h2{line-height:1.2}.table-wrap{overflow:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:8px;border-bottom:1px solid #dde4eb;text-align:right;white-space:nowrap}th{background:#edf2f7}td:first-child,th:first-child{text-align:left}img{max-width:100%;height:auto}code,pre{background:#f3f5f7;padding:3px 6px}li{margin:.6em 0}a{color:#1765a8}</style>
+<h1>Performance comparison and parameter study</h1><p>All 74 measured runs passed the existing full instruction-trace, architectural-register and data-memory checks. The new array and bubble programs additionally use independent high-level algorithm expectations. Each policy uses the same encoded program and initial memory for a benchmark. Cycles include startup and draining; NOP and HALT count as completed instructions.</p>
+<p><code>make performance</code> regenerates everything. <code>make performance-plots</code> redraws saved measurements. <code>make clean-performance</code> removes generated performance files.</p>
+<h2>Policy comparison</h2>
+<div class='table-wrap'><table><thead><tr><th>benchmark</th><th>policy</th><th>cycles</th><th>committed</th><th>cpi</th><th>ipc</th><th>scalar_cycles</th><th>speedup_over_scalar</th></tr></thead><tbody><tr><td>worksheet_dependencies</td><td>scalar</td><td>26</td><td>22</td><td>1.18181818</td><td>0.846153846</td><td>26</td><td>1</td></tr><tr><td>worksheet_unrenamed</td><td>scalar</td><td>19</td><td>15</td><td>1.26666667</td><td>0.789473684</td><td>19</td><td>1</td></tr><tr><td>bubble_sort_inner</td><td>scalar</td><td>160</td><td>126</td><td>1.26984127</td><td>0.7875</td><td>160</td><td>1</td></tr><tr><td>array64</td><td>scalar</td><td>583</td><td>387</td><td>1.50645995</td><td>0.66380789</td><td>583</td><td>1</td></tr><tr><td>array64_unroll2</td><td>scalar</td><td>359</td><td>291</td><td>1.23367698</td><td>0.810584958</td><td>359</td><td>1</td></tr><tr><td>array64_unroll4</td><td>scalar</td><td>279</td><td>243</td><td>1.14814815</td><td>0.870967742</td><td>279</td><td>1</td></tr><tr><td>worksheet_dependencies</td><td>A</td><td>25</td><td>22</td><td>1.13636364</td><td>0.88</td><td>26</td><td>1.04</td></tr><tr><td>worksheet_unrenamed</td><td>A</td><td>12</td><td>15</td><td>0.8</td><td>1.25</td><td>19</td><td>1.58333333</td></tr><tr><td>bubble_sort_inner</td><td>A</td><td>175</td><td>126</td><td>1.38888889</td><td>0.72</td><td>160</td><td>0.914285714</td></tr><tr><td>array64</td><td>A</td><td>706</td><td>387</td><td>1.82428941</td><td>0.54815864</td><td>583</td><td>0.825779037</td></tr><tr><td>array64_unroll2</td><td>A</td><td>514</td><td>291</td><td>1.76632302</td><td>0.56614786</td><td>359</td><td>0.69844358</td></tr><tr><td>array64_unroll4</td><td>A</td><td>450</td><td>243</td><td>1.85185185</td><td>0.54</td><td>279</td><td>0.62</td></tr><tr><td>worksheet_dependencies</td><td>B</td><td>23</td><td>22</td><td>1.04545455</td><td>0.956521739</td><td>26</td><td>1.13043478</td></tr><tr><td>worksheet_unrenamed</td><td>B</td><td>12</td><td>15</td><td>0.8</td><td>1.25</td><td>19</td><td>1.58333333</td></tr><tr><td>bubble_sort_inner</td><td>B</td><td>169</td><td>126</td><td>1.34126984</td><td>0.74556213</td><td>160</td><td>0.946745562</td></tr><tr><td>array64</td><td>B</td><td>642</td><td>387</td><td>1.65891473</td><td>0.602803738</td><td>583</td><td>0.908099688</td></tr><tr><td>array64_unroll2</td><td>B</td><td>482</td><td>291</td><td>1.65635739</td><td>0.60373444</td><td>359</td><td>0.744813278</td></tr><tr><td>array64_unroll4</td><td>B</td><td>434</td><td>243</td><td>1.78600823</td><td>0.559907834</td><td>279</td><td>0.642857143</td></tr><tr><td>worksheet_dependencies</td><td>C</td><td>27</td><td>22</td><td>1.22727273</td><td>0.814814815</td><td>26</td><td>0.962962963</td></tr><tr><td>worksheet_unrenamed</td><td>C</td><td>13</td><td>15</td><td>0.866666667</td><td>1.15384615</td><td>19</td><td>1.46153846</td></tr><tr><td>bubble_sort_inner</td><td>C</td><td>246</td><td>126</td><td>1.95238095</td><td>0.512195122</td><td>160</td><td>0.650406504</td></tr><tr><td>array64</td><td>C</td><td>962</td><td>387</td><td>2.48578811</td><td>0.402286902</td><td>583</td><td>0.606029106</td></tr><tr><td>array64_unroll2</td><td>C</td><td>738</td><td>291</td><td>2.53608247</td><td>0.394308943</td><td>359</td><td>0.486449864</td></tr><tr><td>array64_unroll4</td><td>C</td><td>626</td><td>243</td><td>2.57613169</td><td>0.388178914</td><td>279</td><td>0.445686901</td></tr></tbody></table></div>
+<h2>Observations</h2><ul>
+<li>scalar: array loop cycles are 583 plain, 359 with unroll 2 and 279 with unroll 4 (2.090x plain/unroll-4 cycle ratio).</li>
+<li>A: array loop cycles are 706 plain, 514 with unroll 2 and 450 with unroll 4 (1.569x plain/unroll-4 cycle ratio).</li>
+<li>B: array loop cycles are 642 plain, 482 with unroll 2 and 434 with unroll 4 (1.479x plain/unroll-4 cycle ratio).</li>
+<li>C: array loop cycles are 962 plain, 738 with unroll 2 and 626 with unroll 4 (1.537x plain/unroll-4 cycle ratio).</li>
+<li>C window study, worksheet_dependencies: 35 cycles at 4 entries and 27 at 32 entries (1.296x ratio).</li>
+<li>C window study, worksheet_unrenamed: 18 cycles at 4 entries and 13 at 32 entries (1.385x ratio).</li>
+<li>C window study, bubble_sort_inner: 260 cycles at 4 entries and 246 at 32 entries (1.057x ratio).</li>
+<li>C window study, array64: 962 cycles at 4 entries and 962 at 32 entries (1.000x ratio).</li>
+<li>C window study, array64_unroll2: 738 cycles at 4 entries and 738 at 32 entries (1.000x ratio).</li>
+<li>C window study, array64_unroll4: 642 cycles at 4 entries and 626 at 32 entries (1.026x ratio).</li>
+<li>C window study, ready_bypass: 11 cycles at 4 entries and 9 at 32 entries (1.222x ratio).</li>
+<li>C window study, reclaim: 102 cycles at 4 entries and 54 at 32 entries (1.889x ratio).</li>
+<li>8 of the 8 sweep workloads reach their best measured cycle count by an 8-entry window; increasing to 16/32 does not improve those cases. This is a result for these workloads and this conservative memory/control design, not a general limit of out-of-order processors.</li>
+<li>Unrolling performs the same 64 additions and memory updates with 387, 291 and 243 dynamic instructions (including setup/HALT). It reduces loop-control work and redirects, while the single ordered LSU still limits memory parallelism. A lower instruction count can reduce execution cycles even when IPC itself falls.</li>
+<li>For the plain array under C, 382 issue-idle cycles are attributed to control barriers and 63 to unit/memory-order restrictions. A larger window alone cannot remove the implementation&#x27;s branch barriers or ordered-memory rule.</li>
+</ul><h2>Interpretation and metric definitions</h2><ul>
+<li>Primary comparisons measure the actual implemented models. Scalar operations occupy one EX/MEM stage, while default A/B/C logical latencies are integer 1, MUL 3, FADD 3, FMUL 5 and LSU 2. Speedup therefore includes timing-model changes as well as issue width.</li>
+<li>The latency-control experiment sets all A/B/C logical unit latencies to one. It controls this timing difference; scalar versus superscalar memory serialization, control barriers and pipeline structures still differ.</li>
+<li>The window study varies only C&#x27;s combined window/ROB size (4, 8, 16, 32). Physical registers stay at 96, fetch depth at 8, and default unit latencies stay fixed. The primary C model has 64 physical registers; do not substitute its row for the sweep&#x27;s 16-entry point.</li>
+<li>Idle breakdowns partition cycles with no execution issue, using this priority: conditional recovery, jump recovery, unit/memory-order resource, data, capacity, drain, control, frontend/other. Different causes can coexist; this is a declared attribution convention, not a unique causal proof or an additive CPI model. Cycles issuing one of two possible instructions are reported separately and are not classified as full-cycle stalls.</li>
+<li>Conditional branches predict not taken. A taken BEQ/BGEZ is counted as a misprediction. Recovery idle cycles run from its redirect until the first instruction issues on the redirected path. This is observed recovery time, not a counterfactual incremental penalty. Jumps are counted separately. Control barriers also stall correctly predicted branches; those waits are not labeled mispredictions.</li>
+<li>Scalar issue is observed at EX; A/B/C issue is the functional-unit launch. Scalar integer utilization includes load/store address computation, and its LSU occupancy is the MEM access. A/B/C utilization uses logical unit reservations, including launch. No integer-1 unit exists in scalar.</li>
+<li>Arithmetic is combinational with countdown latency wrappers in the superscalar cores. These are deterministic simulated cycle measurements, not hardware clock-frequency or wall-clock speedup claims. FP uses the documented simplified binary32 subset.</li>
+</ul>
+<h2>Execution cycles</h2>
+<img src='charts/cycles.png' alt='Execution cycles' loading='lazy'>
+<p><a href='charts/cycles.svg'>Vector SVG</a></p>
+<h2>IPC</h2>
+<img src='charts/ipc.png' alt='IPC' loading='lazy'>
+<p><a href='charts/ipc.svg'>Vector SVG</a></p>
+<h2>Cycle speedup</h2>
+<img src='charts/speedup.png' alt='Cycle speedup' loading='lazy'>
+<p><a href='charts/speedup.svg'>Vector SVG</a></p>
+<h2>Functional-unit utilization</h2>
+<img src='charts/unit_utilization.png' alt='Functional-unit utilization' loading='lazy'>
+<p><a href='charts/unit_utilization.svg'>Vector SVG</a></p>
+<h2>Issue-idle breakdown</h2>
+<img src='charts/idle_breakdown.png' alt='Issue-idle breakdown' loading='lazy'>
+<p><a href='charts/idle_breakdown.svg'>Vector SVG</a></p>
+<h2>Window-size study</h2>
+<img src='charts/rob_sweep.png' alt='Window-size study' loading='lazy'>
+<p><a href='charts/rob_sweep.svg'>Vector SVG</a></p>
+<h2>Latency control</h2>
+<img src='charts/latency_control.png' alt='Latency control' loading='lazy'>
+<p><a href='charts/latency_control.svg'>Vector SVG</a></p>
+<h2>Loop unrolling</h2>
+<img src='charts/unrolling.png' alt='Loop unrolling' loading='lazy'>
+<p><a href='charts/unrolling.svg'>Vector SVG</a></p>
+<h2>Tables</h2><ul>
+<li><a href='tables/policy_comparison.csv'>policy_comparison: CSV</a> / <a href='tables/policy_comparison.md'>Markdown</a></li>
+<li><a href='tables/unit_utilization.csv'>unit_utilization: CSV</a> / <a href='tables/unit_utilization.md'>Markdown</a></li>
+<li><a href='tables/stall_breakdown.csv'>stall_breakdown: CSV</a> / <a href='tables/stall_breakdown.md'>Markdown</a></li>
+<li><a href='tables/rob_sweep.csv'>rob_sweep: CSV</a> / <a href='tables/rob_sweep.md'>Markdown</a></li>
+<li><a href='tables/latency_control.csv'>latency_control: CSV</a> / <a href='tables/latency_control.md'>Markdown</a></li>
+<li><a href='tables/all_measurements.csv'>all_measurements: CSV</a> / <a href='tables/all_measurements.md'>Markdown</a></li>
+</ul><p><a href='measurements.json'>Raw verified measurements and source hashes</a></p></html>

@@ -1,0 +1,341 @@
+{
+  "correctness_programs": 33,
+  "expected_fault_tests": 6,
+  "random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "fp_vector_count": 160,
+  "covered_instructions": [
+    "NOP",
+    "ADD",
+    "SUB",
+    "AND",
+    "OR",
+    "SLL",
+    "SRL",
+    "SRA",
+    "ADDI",
+    "MUL",
+    "LOAD",
+    "STORE",
+    "BEQ",
+    "BGEZ",
+    "J",
+    "HALT",
+    "FADD",
+    "FMUL",
+    "FLOAD",
+    "FSTORE"
+  ],
+  "retired_instructions_checked": 2576,
+  "results": [
+    {
+      "program": "arithmetic",
+      "cycles": 14,
+      "committed": 10,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 1.4,
+      "ipc": 0.714286
+    },
+    {
+      "program": "array64",
+      "cycles": 583,
+      "committed": 387,
+      "data_stalls": 64,
+      "redirects": 64,
+      "cpi": 1.50646,
+      "ipc": 0.663808
+    },
+    {
+      "program": "backward_loop",
+      "cycles": 30,
+      "committed": 18,
+      "data_stalls": 0,
+      "redirects": 4,
+      "cpi": 1.666667,
+      "ipc": 0.6
+    },
+    {
+      "program": "branch_forwarding",
+      "cycles": 13,
+      "committed": 7,
+      "data_stalls": 0,
+      "redirects": 1,
+      "cpi": 1.857143,
+      "ipc": 0.538462
+    },
+    {
+      "program": "branch_load",
+      "cycles": 10,
+      "committed": 3,
+      "data_stalls": 1,
+      "redirects": 1,
+      "cpi": 3.333333,
+      "ipc": 0.3
+    },
+    {
+      "program": "forward_priority",
+      "cycles": 9,
+      "committed": 5,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 1.8,
+      "ipc": 0.555556
+    },
+    {
+      "program": "fp_dependencies",
+      "cycles": 15,
+      "committed": 9,
+      "data_stalls": 2,
+      "redirects": 0,
+      "cpi": 1.666667,
+      "ipc": 0.6
+    },
+    {
+      "program": "fp_edges",
+      "cycles": 20,
+      "committed": 13,
+      "data_stalls": 3,
+      "redirects": 0,
+      "cpi": 1.538462,
+      "ipc": 0.65
+    },
+    {
+      "program": "halt_drain",
+      "cycles": 7,
+      "committed": 3,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 2.333333,
+      "ipc": 0.428571
+    },
+    {
+      "program": "integer_wrap",
+      "cycles": 13,
+      "committed": 7,
+      "data_stalls": 2,
+      "redirects": 0,
+      "cpi": 1.857143,
+      "ipc": 0.538462
+    },
+    {
+      "program": "jump_flush",
+      "cycles": 12,
+      "committed": 4,
+      "data_stalls": 0,
+      "redirects": 2,
+      "cpi": 3.0,
+      "ipc": 0.333333
+    },
+    {
+      "program": "load_address",
+      "cycles": 8,
+      "committed": 3,
+      "data_stalls": 1,
+      "redirects": 0,
+      "cpi": 2.666667,
+      "ipc": 0.375
+    },
+    {
+      "program": "load_independent",
+      "cycles": 8,
+      "committed": 4,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 2.0,
+      "ipc": 0.5
+    },
+    {
+      "program": "load_use",
+      "cycles": 11,
+      "committed": 5,
+      "data_stalls": 2,
+      "redirects": 0,
+      "cpi": 2.2,
+      "ipc": 0.454545
+    },
+    {
+      "program": "register_order",
+      "cycles": 11,
+      "committed": 7,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 1.571429,
+      "ipc": 0.636364
+    },
+    {
+      "program": "shifts",
+      "cycles": 12,
+      "committed": 8,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 1.5,
+      "ipc": 0.666667
+    },
+    {
+      "program": "store_forwarding",
+      "cycles": 12,
+      "committed": 7,
+      "data_stalls": 1,
+      "redirects": 0,
+      "cpi": 1.714286,
+      "ipc": 0.583333
+    },
+    {
+      "program": "wb_decode",
+      "cycles": 9,
+      "committed": 5,
+      "data_stalls": 0,
+      "redirects": 0,
+      "cpi": 1.8,
+      "ipc": 0.555556
+    },
+    {
+      "program": "zero_register",
+      "cycles": 12,
+      "committed": 6,
+      "data_stalls": 0,
+      "redirects": 1,
+      "cpi": 2.0,
+      "ipc": 0.5
+    },
+    {
+      "program": "random_00",
+      "cycles": 145,
+      "committed": 124,
+      "data_stalls": 1,
+      "redirects": 8,
+      "cpi": 1.169355,
+      "ipc": 0.855172
+    },
+    {
+      "program": "random_01",
+      "cycles": 149,
+      "committed": 119,
+      "data_stalls": 2,
+      "redirects": 12,
+      "cpi": 1.252101,
+      "ipc": 0.798658
+    },
+    {
+      "program": "random_02",
+      "cycles": 143,
+      "committed": 119,
+      "data_stalls": 0,
+      "redirects": 10,
+      "cpi": 1.201681,
+      "ipc": 0.832168
+    },
+    {
+      "program": "random_03",
+      "cycles": 147,
+      "committed": 121,
+      "data_stalls": 0,
+      "redirects": 11,
+      "cpi": 1.214876,
+      "ipc": 0.823129
+    },
+    {
+      "program": "random_04",
+      "cycles": 143,
+      "committed": 115,
+      "data_stalls": 0,
+      "redirects": 12,
+      "cpi": 1.243478,
+      "ipc": 0.804196
+    },
+    {
+      "program": "random_05",
+      "cycles": 155,
+      "committed": 123,
+      "data_stalls": 2,
+      "redirects": 13,
+      "cpi": 1.260163,
+      "ipc": 0.793548
+    },
+    {
+      "program": "random_06",
+      "cycles": 150,
+      "committed": 114,
+      "data_stalls": 0,
+      "redirects": 16,
+      "cpi": 1.315789,
+      "ipc": 0.76
+    },
+    {
+      "program": "random_07",
+      "cycles": 146,
+      "committed": 122,
+      "data_stalls": 0,
+      "redirects": 10,
+      "cpi": 1.196721,
+      "ipc": 0.835616
+    },
+    {
+      "program": "random_08",
+      "cycles": 149,
+      "committed": 109,
+      "data_stalls": 0,
+      "redirects": 18,
+      "cpi": 1.366972,
+      "ipc": 0.731544
+    },
+    {
+      "program": "random_09",
+      "cycles": 154,
+      "committed": 119,
+      "data_stalls": 1,
+      "redirects": 15,
+      "cpi": 1.294118,
+      "ipc": 0.772727
+    },
+    {
+      "program": "random_10",
+      "cycles": 150,
+      "committed": 122,
+      "data_stalls": 0,
+      "redirects": 12,
+      "cpi": 1.229508,
+      "ipc": 0.813333
+    },
+    {
+      "program": "random_11",
+      "cycles": 148,
+      "committed": 115,
+      "data_stalls": 1,
+      "redirects": 14,
+      "cpi": 1.286957,
+      "ipc": 0.777027
+    },
+    {
+      "program": "fp_vectors",
+      "cycles": 805,
+      "committed": 641,
+      "data_stalls": 160,
+      "redirects": 0,
+      "cpi": 1.25585,
+      "ipc": 0.796273
+    },
+    {
+      "program": "squashed_faults",
+      "cycles": 8,
+      "committed": 2,
+      "data_stalls": 0,
+      "redirects": 1,
+      "cpi": 4.0,
+      "ipc": 0.25
+    }
+  ]
+}

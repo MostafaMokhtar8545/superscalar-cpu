@@ -1,0 +1,119 @@
+{
+  "correctness_runs": 116,
+  "programs_per_policy": 58,
+  "expected_fault_runs": 14,
+  "latency_variant_runs": 25,
+  "opcode_coverage": [
+    "ADD",
+    "ADDI",
+    "AND",
+    "BEQ",
+    "BGEZ",
+    "FADD",
+    "FLOAD",
+    "FMUL",
+    "FSTORE",
+    "HALT",
+    "J",
+    "LOAD",
+    "MUL",
+    "NOP",
+    "OR",
+    "SLL",
+    "SRA",
+    "SRL",
+    "STORE",
+    "SUB"
+  ],
+  "completed_instructions_checked": 7240,
+  "default_latencies": {
+    "MUL": 3,
+    "FADD": 3,
+    "FMUL": 5,
+    "LOAD": 2,
+    "STORE": 2,
+    "FLOAD": 2,
+    "FSTORE": 2
+  },
+  "integer_random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "mixed_random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "fp_vector_count": 160,
+  "configurations": [
+    {
+      "name": "A_uniform",
+      "policy": 0,
+      "parameters": {
+        "MUL_LATENCY": 1,
+        "FADD_LATENCY": 1,
+        "FMUL_LATENCY": 1,
+        "LSU_LATENCY": 1
+      }
+    },
+    {
+      "name": "B_uniform",
+      "policy": 1,
+      "parameters": {
+        "MUL_LATENCY": 1,
+        "FADD_LATENCY": 1,
+        "FMUL_LATENCY": 1,
+        "LSU_LATENCY": 1
+      }
+    },
+    {
+      "name": "B_long",
+      "policy": 1,
+      "parameters": {
+        "MUL_LATENCY": 4,
+        "FADD_LATENCY": 2,
+        "FMUL_LATENCY": 6,
+        "LSU_LATENCY": 3
+      }
+    },
+    {
+      "name": "A_small",
+      "policy": 0,
+      "parameters": {
+        "MUL_LATENCY": 3,
+        "FADD_LATENCY": 3,
+        "FMUL_LATENCY": 5,
+        "LSU_LATENCY": 2,
+        "QUEUE_DEPTH": 2,
+        "SLOTS": 2
+      }
+    },
+    {
+      "name": "B_small",
+      "policy": 1,
+      "parameters": {
+        "MUL_LATENCY": 3,
+        "FADD_LATENCY": 3,
+        "FMUL_LATENCY": 5,
+        "LSU_LATENCY": 2,
+        "QUEUE_DEPTH": 2,
+        "SLOTS": 2
+      }
+    }
+  ]
+}

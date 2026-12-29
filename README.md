@@ -49,8 +49,9 @@ hand-computed expectations. A mismatch, CPU fault or timeout fails the command.
 
 ## Design and deliverables
 
-Links into `results/` become available after running `make test` and
-`make performance`. These outputs are generated locally and excluded from Git.
+A saved verification and performance snapshot is included under `results/` so
+tables and charts can be viewed directly on GitHub. Run `make test` and
+`make performance` to regenerate these outputs.
 
 - [Reproducible performance workflow and cleanup](docs/performance.md)
 - [Generated performance report](results/performance/report.md)
@@ -72,7 +73,7 @@ Links into `results/` become available after running `make test` and
 | `programs/` | Directed programs, course worksheet translations, array benchmark |
 | `scripts/` | Assembler, sequential oracle and scalar/A/B/C regression runners |
 | `docs/` | Specification, diagrams, verification notes |
-| `results/` | Generated verification evidence and performance reports; ignored by Git |
+| `results/` | Saved verification evidence, performance reports, tables and charts |
 | `build/` | Generated images, logs, traces, state dumps and waveforms; ignored by Git |
 
 ## Scope
