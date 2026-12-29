@@ -240,3 +240,6 @@ Final VCDs, measured tables and verification summaries remain under `results/`.
 The command also preserves the RTL, testbenches, assembly programs, scripts,
 documentation and project-local `.tools/` installation so the simulations can
 be run again.
+
+`make clean-all` also removes all saved `results/`, including these milestone
+outputs. Run `make test-m2` to regenerate the A/B verification evidence.

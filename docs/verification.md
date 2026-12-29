@@ -9,7 +9,8 @@ Run `make test-scalar` from `proj/`. The command compiles the RTL with Icarus Ve
 generates input memory images, runs the simulation and fails on any mismatch.
 No third-party Python packages are required. `make test` also runs the later
 milestone and benchmark regressions. `make clean` removes temporary build
-artifacts; the next test run rebuilds its outputs.
+artifacts; `make clean-all` additionally removes all generated results. The next
+test run rebuilds its outputs.
 
 ## Recorded run
 

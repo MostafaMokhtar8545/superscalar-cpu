@@ -5,7 +5,7 @@ GTKWAVE ?= $(if $(wildcard .tools/hdl/bin/gtkwave),.tools/hdl/bin/gtkwave,gtkwav
 PERFORMANCE_PYTHON ?= .tools/performance-venv/bin/python
 RTL := $(wildcard rtl/*.v)
 
-.PHONY: all test test-scalar test-m2 test-m3 test-benchmarks waves-m2 waves-m3 performance-setup performance performance-plots clean
+.PHONY: all test test-scalar test-m2 test-m3 test-benchmarks waves-m2 waves-m3 clean clean-all performance performance-plots performance-setup clean-performance
 all: test
 
 build/scalar.vvp: $(RTL) rtl/isa.vh tb/tb_scalar.v
@@ -36,6 +36,8 @@ test-m3: build/ooo_C.vvp build/scalar.vvp build/superscalar_B.vvp
 test-benchmarks: build/scalar.vvp build/superscalar_A.vvp build/superscalar_B.vvp build/ooo_C.vvp
 	$(PYTHON) scripts/run_benchmarks.py --vvp $(VVP)
 
+test: test-scalar test-m2 test-m3 test-benchmarks
+
 waves-m2: test-m2
 	$(GTKWAVE) results/milestone2/completion_demo_B.vcd
 
@@ -54,7 +56,11 @@ performance-plots:
 	@test -x "$(PERFORMANCE_PYTHON)" || { echo "Run make performance-setup first (no sudo required)."; exit 1; }
 	$(PERFORMANCE_PYTHON) scripts/run_performance.py --plot-only
 
+clean-performance:
+	rm -rf -- results/performance build/performance
+
 clean:
 	rm -rf -- build scripts/__pycache__
 
-test: test-scalar test-m2 test-m3 test-benchmarks
+clean-all: clean
+	rm -rf -- results

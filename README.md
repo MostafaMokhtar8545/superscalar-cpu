@@ -13,12 +13,14 @@ make test         # Verify scalar baseline and policies A/B/C
 make test-benchmarks # Verify all mandatory benchmark programs and boundary inputs
 make performance  # Generate verified policy comparisons, parameter sweeps, tables/charts
 make performance-plots # Redraw tables/charts from saved measurements
+make clean-performance # Remove generated performance output only
 make test-m3      # Verify C, renaming proofs, parameter variants and policy selector
 make waves-m3     # Run C verification and open the WAR demonstration waveform
 make test-m2      # Verify A/B; export final waveforms and execution tables
 make waves-m2     # Run A/B verification and open the policy B completion demo
 make test-scalar  # Original Milestone 1 regression
 make clean        # Remove temporary builds/caches; preserve final results
+make clean-all    # Remove all generated builds, test results and performance output
 ```
 
 Python 3.10+, Make, Icarus Verilog and vvp are required. GTKWave is optional for
@@ -89,4 +91,8 @@ packaging remain separate work. FP behavior is the documented simplified binary3
 with unit reservations/countdown registers around combinational arithmetic;
 FPGA timing, synthesis area and full IEEE 754 compliance are unverified.
 
-`make clean` removes temporary builds and Python caches while preserving saved results.
+`make clean` removes `build/` and Python caches while preserving saved results.
+`make clean-performance` removes only performance results and temporary performance
+runs. `make clean-all` removes `build/`, all of `results/`, and Python caches;
+rerun `make test` and `make performance` to recreate them. All cleanup targets
+preserve source, documentation and the installed dependencies under `.tools/`.

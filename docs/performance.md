@@ -7,6 +7,8 @@ Run these from `proj/`, including in Fish:
 ```sh
 make performance       # Compile, verify, measure and generate the complete report
 make performance-plots # Rebuild tables/charts from saved measurements, no simulations
+make clean-performance # Delete generated performance results and temporary runs only
+make clean-all         # Delete all generated test/performance results and builds
 ```
 
 The project-local plotting environment is already installed. On another machine,
@@ -33,6 +35,15 @@ command after deleting that file or after changing the hardware/programs.
 | `results/performance/` | All generated deliverables: measurements, tables, charts, reports, hash manifest | Yes |
 | `build/performance/` | Compiled simulations, compile logs, per-run images/traces/states, plotting cache | Yes |
 | `.tools/performance-venv/` | Reusable local plotting tools | Keep for offline regeneration; recreatable with setup |
+
+`make clean-performance` removes exactly the two generated performance directories.
+It preserves RTL, programs, scripts, documentation, local tools, Git metadata and
+all earlier milestone/benchmark evidence. The general `make clean` removes the
+entire temporary build tree but preserves final `results/` deliverables.
+`make clean-all` removes the entire `build/` and `results/` trees plus the
+regression scripts' Python caches. It preserves source, documentation and
+installed tools. Recreate the outputs with `make test` and
+`make performance`; the plotting dependencies do not need to be reinstalled.
 
 ## Experiments
 

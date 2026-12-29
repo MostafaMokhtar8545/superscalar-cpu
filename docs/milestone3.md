@@ -231,3 +231,6 @@ the WAR waveform on a graphical desktop. Useful probes include `probe_issue0/1`,
 preserves source, tests, documentation, project-local tools and the saved evidence
 for all milestones. Run `make test-m3` to rebuild the policy C simulations and
 regenerate its verification evidence.
+
+`make clean-all` additionally removes the saved `results/` tree. Run `make test`
+to regenerate evidence for all three milestones and the mandatory benchmarks.
